@@ -8,7 +8,8 @@ def error_not_found():
     return {
             'statusCode': status.HTTP_404_NOT_FOUND,
             'error': 'Not Found',
-            'message': 'Không tìm thấy khách hàng'
+            'message': 'Không tìm thấy khách hàng',
+            'data': None
         }
 
 #1
@@ -38,7 +39,7 @@ def search_customer(customer_type: str,db: Session):
     find = db.query(CustomersList).filter(CustomersList.customer_type == customer_type).all()
 
     if not find:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f'Không có cách hàng nào thuộc nhóm {customer_type}')
+        return error_not_found()
     
     return {
         'statusCode': status.HTTP_200_OK,
@@ -113,7 +114,7 @@ def delete_customer(customer_id: int, db: Session):
     find_id = db.query(CustomersList).filter(CustomersList.id == customer_id). first()
 
     if not find_id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f'Không tìm thấy khách hàng có id là {customer_id}')
+        return error_not_found()
     
     db.delete(find_id)
     db.commit()
